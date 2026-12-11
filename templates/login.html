@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Welcome to REZORA{% endblock %}
+{% block content %}
+<section class="login-screen" id="login-screen">
+  <!-- Layer 1: slow cinematic hotel photo slideshow (always moving, even if no video loads). -->
+  <div class="login-slides" aria-hidden="true"><i style="background-image:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=70');animation-delay:0s"></i><i style="background-image:url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1800&q=70');animation-delay:5.6s"></i><i style="background-image:url('https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1800&q=70');animation-delay:11.2s"></i><i style="background-image:url('https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1800&q=70');animation-delay:16.8s"></i><i style="background-image:url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1800&q=70');animation-delay:22.4s"></i></div>
+  <!-- Layer 2: hotel video. Your own file static/video/hotel.mp4 plays first; the online clip is the backup. It fades in over the slideshow as soon as it starts playing. -->
+  <video class="login-video" id="login-video" autoplay muted loop playsinline preload="auto">
+    <source src="{{ url_for('static', filename='video/hotel.mp4') }}" type="video/mp4">
+    <source src="https://videos.pexels.com/video-files/3129671/3129671-hd_1920_1080_25fps.mp4" type="video/mp4">
+  </video>
+  <div class="login-overlay"></div>
+  <a class="login-brand" href="{{ url_for('login') }}"><span class="brand-mark">R</span><span>REZORA<small>STAYS, REIMAGINED</small></span></a>
+  <div class="login-layout">
+    <div class="login-copy">
+      <div class="eyebrow">A MORE BEAUTIFUL WAY TO GET AWAY</div>
+      <h1>Stay somewhere<br><em>extraordinary.</em></h1>
+      <p>Discover thoughtful stays, seamless journeys and experiences worth remembering.</p>
+    </div>
+    <div class="login-panel">
+      <div class="eyebrow green">WELCOME TO REZORA</div>
+      <h2>Sign in to continue</h2>
+      <p class="muted" id="login-hint">We will email a one-time code to your Gmail. No password needed.</p>
+      {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash inline {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+      <div class="role-switch">
+        <button type="button" class="role-choice {{ 'active' if role!='admin' }}" data-role="customer" onclick="chooseRole('customer',this)">Customer</button>
+        <button type="button" class="role-choice {{ 'active' if role=='admin' }}" data-role="admin" onclick="chooseRole('admin',this)">Admin</button>
+      </div>
+      <form method="post" class="stack">
+        <input type="hidden" name="role" id="selected-role" value="{{ 'admin' if role=='admin' else 'customer' }}">
+        <label>Email address<input required type="email" name="email" placeholder="you@gmail.com" autocomplete="email"></label>
+        <button class="btn gold full" id="login-submit">Send my code ↗</button>
+      </form>
+      <p class="auth-foot" id="register-link">New to REZORA? Just enter your email — we create your account after you verify the code.</p>
+      <div class="secure-note">✦ Secure role-based access · Customer and administrator portals</div>
+    </div>
+  </div>
+  <div class="login-bottom"><span>REZORA · INDIA</span><span>FIND YOUR PLACE IN THE WORLD</span></div>
+</section>
+<script>
+function chooseRole(role,button){
+  const admin = role==='admin';
+  document.getElementById('selected-role').value=role;
+  document.querySelectorAll('.role-choice').forEach(x=>x.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('login-submit').textContent = admin ? 'Send admin code ↗' : 'Send my code ↗';
+  document.getElementById('register-link').style.display = admin ? 'none' : 'block';
+  document.getElementById('login-hint').textContent = admin ? 'Enter your administrator email. We will send a one-time code. The first verified administrator email claims the admin account.' : 'We will email a one-time code to your Gmail. No password needed.';
+}
+chooseRole('{{ 'admin' if role=='admin' else 'customer' }}', document.querySelector('.role-choice.{{ 'active' }}'));
+// Start the video; fade it in only once it is really playing, otherwise the hotel slideshow stays.
+const v=document.getElementById('login-video');
+v.addEventListener('playing',()=>v.classList.add('on'));
+const SPEED=1.25;  // 1 = normal; raise for faster, lower for slower
+function setSpeed(){ if(v.playbackRate!==SPEED) v.playbackRate=SPEED; }
+v.addEventListener('loadedmetadata',setSpeed); v.addEventListener('play',setSpeed); v.addEventListener('ratechange',setSpeed);
+v.defaultPlaybackRate=SPEED; setSpeed();
+v.play().catch(()=>{});
+document.addEventListener('click',()=>{ if(v.paused) v.play().catch(()=>{}); },{once:true});
+v.addEventListener('error',()=>{ v.classList.remove('on'); },true);
+</script>
+{% endblock %}

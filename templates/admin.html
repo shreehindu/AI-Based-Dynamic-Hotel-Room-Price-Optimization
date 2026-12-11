@@ -1,0 +1,7 @@
+{% extends 'admin_base.html' %}{% block title %}Admin overview · REZORA{% endblock %}
+{% block admin %}<div class="eyebrow green">YOUR BUSINESS AT A GLANCE</div><h1>Overview</h1>
+<div class="stat-grid"><div class="stat"><small>HOTELS</small><strong>{{ stats.hotels }}</strong></div><div class="stat"><small>CUSTOMERS</small><strong>{{ stats.customers }}</strong></div><div class="stat"><small>BOOKINGS</small><strong>{{ stats.bookings }}</strong></div><div class="stat"><small>PAID REVENUE</small><strong>{{ money(stats.revenue) }}</strong></div></div>
+{% if stats.verify %}<div class="flash warning" style="margin:0">{{ stats.verify }} UPI payment(s) waiting for your verification. <a href="{{ url_for('admin_bookings', status='verify') }}" style="font-weight:700">Review ↗</a></div>{% endif %}
+<div class="admin-panel"><div class="panel-head"><h2>Recent bookings</h2><a href="{{ url_for('admin_bookings') }}">View all ↗</a></div><div class="admin-table"><table><thead><tr><th>Reference</th><th>Customer</th><th>Hotel</th><th>Total</th><th>Status</th></tr></thead><tbody>
+{% for b in bookings %}<tr><td>{{ b.booking_ref }}</td><td>{{ b.customer }}</td><td>{{ b.hotel_name }}</td><td>{{ money(b.total) }}</td><td><span class="pill {{ b.status }}">{{ b.status }}</span> <span class="pill {{ b.payment_status }}">{{ b.payment_status.replace('_',' ') }}</span></td></tr>
+{% else %}<tr><td colspan="5">No bookings yet.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

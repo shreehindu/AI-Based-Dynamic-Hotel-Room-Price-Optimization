@@ -1,0 +1,10 @@
+{% extends 'admin_base.html' %}{% block title %}Payments · REZORA{% endblock %}
+{% block admin %}<div class="eyebrow green">GET PAID</div><h1>Payments &amp; UPI</h1>
+<div class="two-panels"><div class="admin-panel"><h2>Your UPI details</h2><form method="post" enctype="multipart/form-data" class="stack" style="margin-top:0">
+<label>UPI ID<input name="upi_id" value="{{ upi_id }}" placeholder="yourname@okhdfcbank"></label><label>Payee name<input name="upi_name" value="{{ upi_name }}"></label>
+<label>Upload your own UPI QR image (PNG, JPG or WEBP)<input type="file" name="upi_qr" accept="image/*"></label>
+{% if qr %}<label class="check"><input type="checkbox" name="remove_qr"> Remove uploaded QR and use the auto-generated one</label>{% endif %}
+<button class="btn gold">Save payment settings</button></form>
+<p class="muted">With only a UPI ID, REZORA generates a QR for each booking with the exact amount filled in. If you upload your own QR, customers type the amount themselves.</p></div>
+<div class="admin-panel"><h2>QR customers will see</h2>{% if qr %}<div class="qr"><img src="{{ url_for('static', filename='uploads/' ~ qr) }}" alt="Uploaded UPI QR"></div>{% elif upi_id %}<p class="muted">An amount-specific QR for <b>{{ upi_id }}</b> is generated at checkout.</p>{% else %}<p class="muted">Nothing set up yet. Customers will see a notice instead of a QR.</p>{% endif %}
+<h2 style="margin-top:26px">Cards</h2><p class="muted">Card payments use a built-in demo checkout (nothing is charged). Add Razorpay keys in <code>.env</code> for real card, debit card and UPI charges.</p></div></div>{% endblock %}

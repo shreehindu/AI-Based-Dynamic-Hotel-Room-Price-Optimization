@@ -1,0 +1,27 @@
+{% extends 'admin_base.html' %}{% from 'macros.html' import pager %}{% from 'macros.html' import pager %}{% block title %}AI price prediction · REZORA{% endblock %}
+{% block admin %}<section class="customer-ai-page"><div class="eyebrow green">ADMIN TOOL · STAYRATE AI</div><h1>AI price prediction</h1>
+<p class="muted wide-p">A Random Forest model learned from your StayRate dataset predicts what a hotel should charge for a standard room, from its city, star rating, amenities, size, airport distance and description. With dynamic pricing on, customers see nightly prices that rise on high-demand dates such as New Year's Eve.</p>
+
+<div class="admin-panel"><div class="panel-head"><h2>Model</h2>
+ <div class="btn-row"><form method="post" action="{{ url_for('admin_pricing_dynamic') }}"><button class="table-action {{ 'on-btn' if dynamic }}">Dynamic pricing: {{ 'ON' if dynamic else 'OFF' }} (tap to switch)</button></form>
+ <form method="post" action="{{ url_for('admin_pricing_retrain') }}" onsubmit="return confirm('Retrain the model? This takes about a minute.')"><button class="table-action">Retrain model</button></form></div></div>
+ <div class="stat-grid"><div class="stat"><small>TRAINING RATES</small><strong>{{ '{:,}'.format(meta.rows) }}</strong></div><div class="stat"><small>HOTELS · CITIES</small><strong>{{ meta.hotels }} · {{ meta.cities }}</strong></div>
+ <div class="stat"><small>MEDIAN ERROR (UNSEEN HOTELS)</small><strong>{{ meta.holdout.median_error_pct }}%</strong></div><div class="stat"><small>WITHIN 25% OF REAL RATE</small><strong>{{ meta.holdout.within_25pct }}%</strong></div></div>
+ <div class="two-panels"><div><h3 class="sub">What drives the price</h3>{% for name, v in meta.importance[:7] %}<div class="imp"><span>{{ name }}</span><div><i style="width:{{ (v*100/meta.importance[0][1]/1)|round(0)|int }}%"></i></div><b>{{ (v*100)|round(0)|int }}%</b></div>{% endfor %}</div>
+ <div><h3 class="sub">How to read this</h3><p class="muted">Accuracy is measured on hotels the model never saw during training (R² {{ meta.holdout.r2_log }} on log price, average miss ₹{{ '{:,}'.format(meta.holdout.mae_rupees) }}). Treat recommendations as a guide and review before applying. The dataset covers only 8 dates (Dec 2016 to Jan 2017), so the only demand effect it can teach is: New Year's Eve ×{{ meta.demand.new_year_eve }}, Christmas ×{{ meta.demand.festive }}, weekends ×{{ meta.demand.weekend }} (never below ×1.00). Other seasons are not learned. Trained {{ meta.trained_at }}.</p></div></div></div>
+
+<div class="admin-panel"><h2>Price simulator</h2>
+<form class="sim-form" method="get"><select name="sim_hotel" required><option value="">Choose a hotel</option>{% for h in sim_hotels %}<option value="{{ h.id }}" {{ 'selected' if sim_hotel==h.id }}>{{ h.city }} · {{ h.name }}</option>{% endfor %}</select>
+<input type="date" name="sim_date" value="{{ sim_date }}"><button class="btn dark">Predict</button></form>
+{% if sim %}<div class="stat-grid"><div class="stat"><small>AI STANDARD-ROOM RATE</small><strong>{{ money(sim.rec) }}</strong></div><div class="stat"><small>YOUR CURRENT PRICE</small><strong>{{ money(sim.cur) }}</strong></div>
+<div class="stat"><small>DEMAND ON {{ sim.date.strftime('%d %b %Y')|upper }}</small><strong>×{{ sim.mult }}</strong></div><div class="stat"><small>CUSTOMER WOULD PAY</small><strong>{{ money(sim.final) }}</strong></div></div>
+<p class="muted">{{ sim.h.name }}, {{ sim.h.city }}. Market-rate prediction for that date: {{ money(sim.market) }}.{% if not sim.known %} This city is not in the training data, so the estimate is approximate.{% endif %}</p>{% endif %}</div>
+
+<div class="admin-panel"><div class="panel-head"><h2>Recommendations ({{ total }})</h2>
+<form method="post" action="{{ url_for('admin_pricing_apply_all') }}" onsubmit="return confirm('Apply the AI price to EVERY hotel? Current prices will be overwritten.')"><button class="table-action">Apply AI price to all hotels</button></form></div>
+<form class="sim-form" method="get"><input name="q" value="{{ q }}" placeholder="Search hotel or city"><select name="flt"><option value="">All hotels</option><option value="over" {{ 'selected' if flt=='over' }}>Priced above AI (&gt;10%)</option><option value="under" {{ 'selected' if flt=='under' }}>Priced below AI (&gt;10%)</option></select><button class="btn dark">Filter</button></form>
+<div class="admin-table"><table><thead><tr><th>Hotel</th><th>Stars</th><th>Current</th><th>AI price</th><th>Gap</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.name }}<small>{{ r.city }}{% if not r.known %} · city not in training data{% endif %}</small></td><td>{{ r.stars|round(1) }}</td><td>{{ money(r.cur) }}</td><td><b>{{ money(r.rec) }}</b></td>
+<td class="{{ 'gap-up' if r.gap_pct>10 else ('gap-down' if r.gap_pct<-10 else '') }}">{{ '%+.0f'|format(r.gap_pct) }}%</td>
+<td>{% if r.rec != r.cur|int %}<form method="post" action="{{ url_for('admin_pricing_apply', hid=r.id) }}"><button class="table-action">Apply</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No hotels match.</td></tr>{% endfor %}</tbody></table></div>{{ pager('admin_ai_prediction', page, pages) }}</div></section>{% endblock %}

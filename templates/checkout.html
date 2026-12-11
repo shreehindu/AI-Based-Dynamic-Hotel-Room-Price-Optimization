@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% block title %}Complete your booking · REZORA{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="eyebrow green">JUST ONE MORE MOMENT</div><h1>Make it<br><em>official.</em></h1><p>Review your stay and choose how you would like to pay.</p></section>
+<section class="checkout-wrap"><div class="checkout-card">
+<div class="eyebrow green">YOUR RESERVATION</div><h2>{{ b.hotel_name }}</h2><p>{{ b.city }} · {{ b.room_name }} · Ref {{ b.booking_ref }}</p>
+<div class="summary-line"><span>Check-in</span><strong>{{ b.checkin }}</strong></div><div class="summary-line"><span>Check-out</span><strong>{{ b.checkout }}</strong></div>
+<div class="summary-line"><span>Guests / rooms</span><strong>{{ b.guests }} guests · {{ b.rooms_count }} room(s)</strong></div>
+{% if breakdown %}<details class="breakdown"><summary>Nightly prices ({{ breakdown|length }} night{{ '' if breakdown|length==1 else 's' }}){% if dynamic_days %} · <span class="ai-badge">AI demand pricing on {{ dynamic_days|length }}</span>{% endif %}</summary>
+{% for d, p, m in breakdown %}<div class="summary-line"><span>{{ d }}{% if m>1.0 %} <small>(+{{ ((m-1)*100)|round|int }}% demand)</small>{% endif %}</span><strong>{{ money(p) }}</strong></div>{% endfor %}</details>{% endif %}
+<div class="summary-line"><span>Subtotal</span><strong>{{ money(b.subtotal) }}</strong></div>
+{% if b.discount %}<div class="summary-line"><span>Offer {{ b.offer_code }}</span><strong>− {{ money(b.discount) }}</strong></div>{% endif %}
+<div class="summary-total"><span>Total to pay</span><strong>{{ money(b.total) }}</strong></div>
+
+<div class="tabs"><button type="button" data-t="card" class="on">Credit / Debit card</button><button type="button" data-t="upi">UPI</button>{% if rzp %}<button type="button" data-t="rzp">Razorpay</button>{% endif %}</div>
+<form class="pane on stack" id="card" method="post" action="{{ url_for('pay_card', ref=b.booking_ref) }}">
+ <label>Card type<select name="card_type"><option value="credit">Credit card</option><option value="debit">Debit card</option></select></label>
+ <label>Card number<input id="num" name="number" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23" required></label>
+ <label>Name on card<input name="holder" autocomplete="cc-name" required></label>
+ <div class="two-col"><label>Expiry (MM/YY)<input id="exp" name="expiry" autocomplete="cc-exp" placeholder="08/29" maxlength="7" required></label><label>CVV<input name="cvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" required></label></div>
+ <button class="btn gold full">Pay {{ money(b.total) }} ↗</button>
+ <p class="tiny muted">Demo checkout: nothing is charged and only the last 4 digits are stored. Test card 4242 4242 4242 4242, any future date, any CVV.</p></form>
+<div class="pane" id="upi">{% if qr_file or qr_uri %}
+ <p class="muted">Scan with any UPI app (GPay, PhonePe, Paytm, BHIM) and pay exactly <b>{{ money(b.total) }}</b>.</p>
+ <div class="qr"><img alt="UPI QR code" src="{{ url_for('static', filename='uploads/' ~ qr_file) if qr_file else qr_uri }}"></div>
+ {% if upi_id %}<p class="muted" style="text-align:center">UPI ID: <b>{{ upi_id }}</b></p>{% endif %}
+ <form class="stack" method="post" action="{{ url_for('pay_upi', ref=b.booking_ref) }}"><label>UPI reference / UTR number (shown after you pay)<input name="utr" required minlength="8" maxlength="24" placeholder="e.g. 412345678901"></label>
+ <button class="btn gold full">I have paid ↗</button><p class="tiny muted">Your booking is confirmed once the hotel verifies this payment.</p></form>
+ {% else %}<div class="setup-warning"><strong>UPI is not set up yet</strong><p>The admin can add a UPI ID or QR image under Payments &amp; UPI.</p></div>{% endif %}</div>
+{% if rzp %}<div class="pane" id="rzp"><p class="muted">Pay securely with cards, UPI or netbanking through Razorpay.</p><button class="btn gold full" id="rzpbtn" type="button">Pay {{ money(b.total) }} with Razorpay ↗</button>
+ <form id="rzpform" method="post" action="{{ url_for('pay_razorpay', ref=b.booking_ref) }}"><input type="hidden" name="razorpay_order_id"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form></div>{% endif %}
+</div></section>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));});
+if(location.hash){const t=document.querySelector('.tabs button[data-t="'+location.hash.slice(1)+'"]');t&&t.click();}
+const n=document.getElementById('num');n.addEventListener('input',()=>{n.value=n.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim()});
+const e=document.getElementById('exp');e.addEventListener('input',()=>{let v=e.value.replace(/\D/g,'').slice(0,4);e.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v});
+{% if rzp %}document.getElementById('rzpbtn').onclick=async()=>{const r=await fetch("{{ url_for('rzp_order', ref=b.booking_ref) }}",{method:'POST'});const o=await r.json();const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';
+ s.onload=()=>new Razorpay({key:"{{ razorpay_key_id }}",order_id:o.order_id,amount:o.amount,name:"REZORA",description:"{{ b.booking_ref }}",theme:{color:'#c9a66b'},handler:x=>{const f=document.getElementById('rzpform');for(const k in x)if(f.elements[k])f.elements[k].value=x[k];f.submit();}}).open();document.body.appendChild(s);};{% endif %}
+</script>{% endblock %}

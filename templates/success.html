@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Booking {{ b.booking_ref }} · REZORA{% endblock %}
+{% block content %}<section class="simple-auth"><div class="auth-card success-card" style="width:min(560px,calc(100vw - 32px))">
+{% if b.status=='cancelled' %}<div class="success-icon" style="background:#f8e5e2;color:#8b3328">✕</div><div class="eyebrow green">BOOKING CANCELLED</div><h1>Until<br><em>next time.</em></h1>
+{% elif b.status=='confirmed' %}<div class="success-icon">✓</div><div class="eyebrow green">YOUR STAY IS CONFIRMED</div><h1>It's happening.<br><em>How lovely.</em></h1><p class="muted">Your payment was received and your reservation is confirmed.</p>
+{% else %}<div class="success-icon" style="background:#f6edda;color:#946b27">…</div><div class="eyebrow green">{{ 'AWAITING VERIFICATION' if b.payment_status=='submitted' else 'PAYMENT PENDING' }}</div><h1>Almost<br><em>there.</em></h1>
+<p class="muted">{{ 'We have your UPI reference. The hotel will verify the payment and confirm shortly.' if b.payment_status=='submitted' else 'Complete the payment to confirm your stay.' }}</p>{% endif %}
+<div class="summary-line"><span>Booking reference</span><strong>{{ b.booking_ref }}</strong></div>
+<div class="summary-line"><span>Hotel</span><strong>{{ b.hotel_name }}, {{ b.city }}</strong></div>
+<div class="summary-line"><span>Room</span><strong>{{ b.room_name }} × {{ b.rooms_count }}</strong></div>
+<div class="summary-line"><span>Stay</span><strong>{{ b.checkin }} → {{ b.checkout }}</strong></div>
+<div class="summary-line"><span>Payment</span><strong>{{ b.payment_method or 'Not paid' }} · <span class="pill {{ b.payment_status }}">{{ b.payment_status.replace('_',' ') }}</span></strong></div>
+<div class="summary-line"><span>Total</span><strong>{{ money(b.total) }}</strong></div>
+<div class="stack">
+{% if site_user.role=='customer' %}
+ {% if b.payment_status=='unpaid' and b.status!='cancelled' %}<a class="btn gold full" href="{{ url_for('checkout', ref=b.booking_ref) }}">Pay now ↗</a>{% endif %}
+ <a class="btn dark full" href="{{ url_for('my_bookings') }}">My bookings ↗</a>
+ {% if b.status!='cancelled' %}<form method="post" action="{{ url_for('cancel_booking', ref=b.booking_ref) }}" onsubmit="return confirm('Cancel this booking?')"><button class="btn full danger-btn">Cancel booking</button></form>{% endif %}
+{% else %}<a class="btn dark full" href="{{ url_for('admin_bookings') }}">Back to bookings</a>{% endif %}
+</div></div></section>{% endblock %}

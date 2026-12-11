@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}Enter your code · REZORA{% endblock %}
+{% block content %}<section class="simple-auth"><div class="auth-card">
+<div class="eyebrow green">ONE LAST STEP</div>
+<h1>Check your<br><em>inbox.</em></h1>
+<p class="muted">Enter the six-digit code we sent to <b>{{ email }}</b>. It expires in 10 minutes.</p>
+<form method="post" class="stack">
+  {% if not existing %}
+  <label>Your name<input required minlength="2" name="name" placeholder="Full name" autocomplete="name"></label>
+  <label>Phone number (optional)<input name="phone" placeholder="+91" autocomplete="tel"></label>
+  {% endif %}
+  <label>Verification code<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus autocomplete="one-time-code" placeholder="000000"></label>
+  <button class="btn gold full">{{ 'Sign in' if existing else 'Create account & sign in' }} ↗</button>
+</form>
+<form method="post" action="{{ url_for('resend_otp') }}" style="margin-top:14px"><button class="table-action">Send a new code</button> <a class="auth-foot" style="margin-left:10px" href="{{ url_for('login') }}">Use another email</a></form>
+</div></section>{% endblock %}

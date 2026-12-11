@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}My bookings · REZORA{% endblock %}
+{% block content %}<section class="page-hero"><div class="eyebrow green">YOUR REZORA JOURNEY</div><h1>Every stay tells<br><em>a story.</em></h1></section>
+<section class="section compact"><div class="admin-table"><table><thead><tr><th>Reference</th><th>Hotel</th><th>Dates</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+{% for b in bookings %}<tr><td>{{ b.booking_ref }}</td><td>{{ b.hotel_name }}<small>{{ b.city }} · {{ b.room_name }}</small></td><td>{{ b.checkin }} → {{ b.checkout }}</td><td>{{ money(b.total) }}</td>
+<td><span class="pill {{ b.payment_status }}">{{ b.payment_status.replace('_',' ') }}</span></td><td><span class="pill {{ b.status }}">{{ b.status }}</span></td>
+<td>{% if b.payment_status=='unpaid' and b.status!='cancelled' %}<a class="table-action" href="{{ url_for('checkout', ref=b.booking_ref) }}">Pay now</a>{% else %}<a class="table-action" href="{{ url_for('booking_view', ref=b.booking_ref) }}">View</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7">No bookings yet. <a href="{{ url_for('hotels') }}" style="color:#98784a;font-weight:700">Find your first stay →</a></td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

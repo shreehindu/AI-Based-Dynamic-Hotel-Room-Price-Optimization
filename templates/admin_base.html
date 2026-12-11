@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% set ep = request.endpoint %}
+{% block content %}<section class="admin-shell"><aside class="admin-side"><div class="eyebrow">REZORA CONTROL</div>
+<h2>Good day,<br><em>Admin.</em></h2>
+<a class="{{ 'active' if ep=='admin_dashboard' }}" href="{{ url_for('admin_dashboard') }}">Overview</a>
+<a class="{{ 'active' if ep.startswith('admin_ai_prediction') or ep.startswith('admin_pricing_') }}" href="{{ url_for('admin_ai_prediction') }}">AI price prediction</a>
+<a class="{{ 'active' if ep in ('admin_hotels','admin_hotel_edit') }}" href="{{ url_for('admin_hotels') }}">Hotels &amp; rooms</a>
+<a class="{{ 'active' if ep=='admin_offers' }}" href="{{ url_for('admin_offers') }}">Offers</a>
+<a class="{{ 'active' if ep=='admin_bookings' }}" href="{{ url_for('admin_bookings') }}">Bookings</a>
+<a class="{{ 'active' if ep=='admin_payments' }}" href="{{ url_for('admin_payments') }}">Payments &amp; UPI</a>
+</aside><div class="admin-main">{% block admin %}{% endblock %}</div></section>{% endblock %}

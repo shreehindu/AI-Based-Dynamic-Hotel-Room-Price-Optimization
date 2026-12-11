@@ -1,0 +1,69 @@
+{
+  "trained_at": "2026-11-06 06:18",
+  "rows": 12880,
+  "hotels": 1623,
+  "cities": 42,
+  "algorithm": "Random Forest Regressor (140 trees)",
+  "target": "log(room rent)",
+  "demand": {
+    "new_year_eve": 1.099,
+    "festive": 1.012,
+    "weekend": 0.961
+  },
+  "holdout": {
+    "r2_log": 0.479,
+    "mae_rupees": 2092,
+    "median_error_pct": 29.1,
+    "within_25pct": 43.3
+  },
+  "importance": [
+    [
+      "Hotel name & description",
+      0.3591
+    ],
+    [
+      "StarRating",
+      0.2742
+    ],
+    [
+      "HasSwimmingPool",
+      0.0964
+    ],
+    [
+      "HotelCapacity",
+      0.0643
+    ],
+    [
+      "Population",
+      0.0615
+    ],
+    [
+      "CityName",
+      0.0476
+    ],
+    [
+      "Airport",
+      0.0419
+    ],
+    [
+      "CityRank",
+      0.0396
+    ],
+    [
+      "FreeBreakfast",
+      0.0066
+    ],
+    [
+      "IsTouristDestination",
+      0.0053
+    ],
+    [
+      "FreeWifi",
+      0.0021
+    ],
+    [
+      "IsMetroCity",
+      0.0014
+    ]
+  ]
+}

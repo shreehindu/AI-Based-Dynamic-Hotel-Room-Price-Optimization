@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}{{ hotel.name }} · REZORA{% endblock %}
+{% block content %}
+<section class="detail-hero" style="background-image:linear-gradient(90deg,rgba(8,24,20,.82),rgba(8,24,20,.1)),url('{{ hotel.image_url }}')"><div class="detail-copy"><div class="eyebrow">{{ hotel.city|upper }}, {{ hotel.state|upper }}</div><h1>{{ hotel.name }}</h1><div class="stars">{{ '★' * (hotel.stars|round(0,'floor')|int) }}</div><p>{{ hotel.description }}</p></div></section>
+<section class="section detail-layout"><div>
+ <div class="eyebrow green">THE EXPERIENCE</div><h2>Stay a little<br><em>closer to wonder.</em></h2><p class="muted">{{ hotel.address }}</p>
+ <h3>Thoughtful amenities</h3><div class="amenities">{% for a in hotel.amenities.split(',') if a.strip() %}<span>✦ {{ a.strip() }}</span>{% endfor %}</div>
+
+ {% if trend %}<h3 class="room-title">Price outlook · next 14 days <span class="ai-badge">AI</span></h3>
+ <p class="muted">{{ 'Standard room, per night. Greener bars are the best value days.' if dynamic else 'Dynamic pricing is off, so the listed price applies every night.' }}</p>
+ <div class="trend">{% for t in trend %}<a class="tbar {{ 'best' if t.best }}" href="{{ url_for('hotel_detail', hotel_id=hotel.id, checkin=t.d, checkout=t.next) }}" title="{{ t.d.strftime('%a %d %b') }}: {{ money(t.price) }}"><i style="height:{{ t.h }}px"></i><b>{{ '%.1f'|format(t.price/1000) }}k</b><span>{{ t.d.strftime('%d %b') }}</span></a>{% endfor %}</div>{% endif %}
+
+ <h3 class="room-title">Choose your room</h3>
+ <form class="date-bar" method="get"><label>Check-in<input type="date" name="checkin" min="{{ now_date }}" value="{{ ci }}"></label><label>Check-out<input type="date" name="checkout" min="{{ now_date }}" value="{{ co }}"></label><button class="btn dark">Check availability</button><span class="muted">{{ nights }} night{{ '' if nights==1 else 's' }}</span></form>
+ {% for r in rooms %}<div class="room-row"><div><h3>{{ r.room_name }}</h3><p>Up to {{ r.capacity }} guests · {{ r.free }} room{{ '' if r.free==1 else 's' }} left for your dates</p></div>
+ <div class="room-price"><strong>{{ money(r.per_night) }}</strong><small>avg per night · {{ money(r.stay_total) }} for {{ nights }} night{{ '' if nights==1 else 's' }}</small></div>
+ {% if r.free>0 %}<form method="post" action="{{ url_for('book',room_id=r.id) }}" class="book-form"><input type="hidden" name="checkin" value="{{ ci }}"><input type="hidden" name="checkout" value="{{ co }}">
+ <label>Rooms<input type="number" name="rooms_count" min="1" max="{{ r.free }}" value="1"></label><label>Guests<input type="number" name="guests" min="1" max="{{ r.capacity*r.free }}" value="2"></label>
+ <label>Offer code<input name="offer" placeholder="{{ offers[0].code if offers else 'Optional' }}" style="text-transform:uppercase"></label><button class="btn gold">Reserve ↗</button></form>
+ {% else %}<div class="book-form"><span class="pill">Sold out for these dates</span></div>{% endif %}</div>
+ {% else %}<p class="muted">No rooms are listed for this hotel yet.</p>{% endfor %}
+</div>
+<aside class="side-note"><div class="eyebrow green">SMART PRICING</div><h3>Fair rates,<br><em>by design.</em></h3>
+ <p>REZORA's AI model learns from thousands of Indian hotel rates (location, star rating, amenities and size) to price every stay.</p>
+ {% if dynamic %}
+ <div class="mini-days">{% for i in range(stay|length) %}<div><span>{{ stay[i].strftime('%a %d %b') }}</span><b>{% if mults[i] > 1.0 %}+{{ ((mults[i]-1)*100)|round|int }}% demand{% else %}standard{% endif %}</b></div>{% endfor %}</div>{% endif %}
+ {% if not known_city %}<p class="tiny">This city is not in the training data, so the estimate is approximate.</p>{% endif %}</aside></section>{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% from 'macros.html' import pager %}
+{% block title %}Explore stays · REZORA{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="eyebrow green">THE INDIA COLLECTION</div><h1>Find your kind<br><em>of somewhere.</em></h1><p>{{ total }} stay{{ '' if total==1 else 's' }} across India. Prices are set by REZORA's AI from location, quality and amenities.</p></section>
+<section class="section compact">
+
+{% if offers %}<div class="offer-row">{% for o in offers %}<div class="offer-chip"><b>{{ o.code }}</b><span>{{ o.discount_percent|int }}% off · {{ o.title }}</span></div>{% endfor %}</div>{% endif %}
+<form class="filter-bar wide">
+ <select name="city" aria-label="City"><option value="">All cities</option>{% for c in cities %}<option {{ 'selected' if f.city==c }}>{{ c }}</option>{% endfor %}</select>
+ <input name="q" value="{{ f.q }}" placeholder="Hotel, amenity or experience">
+ <select name="stars" aria-label="Stars"><option value="">Any rating</option>{% for s in (3,4,5) %}<option value="{{ s }}" {{ 'selected' if f.stars==s|string }}>{{ s }}★ & above</option>{% endfor %}</select>
+ <input name="max_price" value="{{ f.max_price }}" type="number" placeholder="Max ₹ / night">
+ <select name="sort" aria-label="Sort"><option value="">Featured</option><option value="price_asc" {{ 'selected' if f.sort=='price_asc' }}>Price: low to high</option><option value="price_desc" {{ 'selected' if f.sort=='price_desc' }}>Price: high to low</option><option value="stars" {{ 'selected' if f.sort=='stars' }}>Star rating</option></select>
+ <button class="btn dark">Search stays</button></form>
+{% set hotel_photos = [
+'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=1200&q=85',
+'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=85'
+] %}
+<div class="hotel-grid">{% for h in hotels %}
+<a class="hotel-card" href="{{ url_for('hotel_detail',hotel_id=h.id) }}"><div class="hotel-image" style="background-image:url('{{ hotel_photos[loop.index0 % (hotel_photos|length)] if 'picsum.photos' in (h.image_url or '') else h.image_url }}')"><span class="stars">{{ '★' * (h.stars|round(0,'floor')|int) }}</span></div>
+<div class="hotel-meta"><div><h3>{{ h.name }}</h3><p>{{ h.city }}, {{ h.state }}</p><small>{{ h.amenities.split(',')[:3]|join(' · ') }}</small></div><strong>{{ money(h.from_price) }}<small> / night</small></strong></div></a>
+{% else %}<div class="empty">No stays match those filters yet. Try another destination.</div>{% endfor %}</div>
+{{ pager('hotels', page, pages) }}
+</section>{% endblock %}

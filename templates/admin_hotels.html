@@ -1,0 +1,13 @@
+{% extends 'admin_base.html' %}{% from 'macros.html' import pager %}{% block title %}Manage hotels · REZORA{% endblock %}
+{% block admin %}<div class="eyebrow green">INVENTORY MANAGEMENT</div><h1>Hotels &amp; rooms</h1>
+<details class="admin-panel"><summary class="sum-head">+ Add a hotel</summary><form method="post" class="admin-form" style="margin-top:18px">
+<input required name="name" placeholder="Hotel name"><input required name="city" placeholder="City"><input name="state" placeholder="State (optional)"><input name="address" placeholder="Full address">
+<input name="stars" type="number" min="1" max="5" step="0.5" value="4" placeholder="Star rating"><input name="amenities" placeholder="Amenities, e.g. Wi-Fi, Breakfast, Pool, Spa">
+<input name="capacity" type="number" min="1" placeholder="Total rooms in hotel"><input name="airport_km" type="number" step="0.1" placeholder="Distance to airport (km)">
+<input name="image_url" placeholder="Hotel image URL (optional)"><textarea name="description" placeholder="Hotel description"></textarea>
+<div class="form-divider">FIRST ROOM TYPE</div><input name="room_name" value="Standard Room" placeholder="Room name"><input name="price" type="number" min="1" step="1" placeholder="Price per night (₹) – leave empty for AI price">
+<input name="room_capacity" type="number" min="1" value="2" placeholder="Guests"><input required name="quantity" type="number" min="1" value="10" placeholder="Rooms available"><button class="btn gold">Add hotel ↗</button></form></details>
+<div class="admin-panel"><form class="sim-form" method="get"><input name="q" value="{{ q }}" placeholder="Search {{ total }} hotels by name or city"><button class="btn dark">Search</button></form>
+<div class="admin-table"><table><thead><tr><th>Hotel</th><th>Stars</th><th>Rooms types</th><th>From</th><th>Status</th><th></th></tr></thead><tbody>
+{% for h in hotels %}<tr><td>{{ h.name }}<small>{{ h.city }}, {{ h.state }}</small></td><td>{{ h.stars|round(1) }}</td><td>{{ h.rooms }}</td><td>{{ money(h.from_price) }}</td><td><span class="pill {{ 'paid' if h.active else 'cancelled' }}">{{ 'Listed' if h.active else 'Hidden' }}</span></td>
+<td class="btn-row"><a class="table-action" href="{{ url_for('admin_hotel_edit', hid=h.id) }}">Edit / rooms</a><form method="post" action="{{ url_for('admin_hotel_toggle', hid=h.id) }}"><button class="table-action">{{ 'Hide' if h.active else 'List' }}</button></form></td></tr>{% endfor %}</tbody></table></div>{{ pager('admin_hotels', page, pages) }}</div>{% endblock %}

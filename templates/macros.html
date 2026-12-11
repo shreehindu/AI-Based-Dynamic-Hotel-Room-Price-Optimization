@@ -1,0 +1,4 @@
+{% macro pager(endpoint, page, pages) %}{% if pages > 1 %}<div class="pager">
+{% if page > 1 %}<a href="{{ url_for(endpoint, **dict(request.args.to_dict(), page=page-1)) }}">← Previous</a>{% endif %}
+<span>Page {{ page }} of {{ pages }}</span>
+{% if page < pages %}<a href="{{ url_for(endpoint, **dict(request.args.to_dict(), page=page+1)) }}">Next →</a>{% endif %}</div>{% endif %}{% endmacro %}

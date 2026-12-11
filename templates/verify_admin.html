@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Admin verification · REZORA{% endblock %}
+{% block content %}<section class="simple-auth"><div class="auth-card">
+<div class="eyebrow green">ADMIN VERIFICATION</div>
+<h1>Confirm it's<br><em>you.</em></h1>
+<p class="muted">Enter the six-digit code we emailed to <b>{{ email }}</b>. It expires in 10 minutes. {% if first_admin %}The first verified administrator account will be registered after confirmation.{% endif %}</p>
+<form method="post" class="stack">
+  <label>Verification code<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus autocomplete="one-time-code" placeholder="000000"></label>
+  <button class="btn gold full">Verify and open dashboard ↗</button>
+</form>
+<form method="post" action="{{ url_for('admin_resend') }}" style="margin-top:14px"><button class="table-action">Send a new code</button> <a class="auth-foot" style="margin-left:10px" href="{{ url_for('login') }}?role=admin">Back to sign in</a></form>
+</div></section>{% endblock %}

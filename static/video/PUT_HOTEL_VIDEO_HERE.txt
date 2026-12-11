@@ -1,0 +1,1 @@
+Put your hotel video here as hotel.mp4 (it plays first on the login page).
